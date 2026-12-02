@@ -290,13 +290,12 @@ export class SoftDeleteQueryBuilder<Entity extends ObjectLiteral> extends QueryB
     orderBy(sort?: string|OrderByCondition, order: "ASC"|"DESC" = "ASC", nulls?: "NULLS FIRST"|"NULLS LAST"): this {
         if (sort) {
             if (sort instanceof Object) {
+                this.validateOrderByCondition(sort as OrderByCondition);
                 this.expressionMap.orderBys = sort as OrderByCondition;
             } else {
-                if (nulls) {
-                    this.expressionMap.orderBys = { [sort as string]: { order, nulls } };
-                } else {
-                    this.expressionMap.orderBys = { [sort as string]: order };
-                }
+                const condition: OrderByCondition = nulls ? { [sort as string]: { order, nulls } } : { [sort as string]: order };
+                this.validateOrderByCondition(condition);
+                this.expressionMap.orderBys = condition;
             }
         } else {
             this.expressionMap.orderBys = {};
@@ -308,6 +307,8 @@ export class SoftDeleteQueryBuilder<Entity extends ObjectLiteral> extends QueryB
      * Adds ORDER BY condition in the query builder.
      */
     addOrderBy(sort: string, order: "ASC"|"DESC" = "ASC", nulls?: "NULLS FIRST"|"NULLS LAST"): this {
+        this.validateOrderByCondition(nulls ? { [sort]: { order, nulls } } : { [sort]: order });
+
         if (nulls) {
             this.expressionMap.orderBys[sort] = { order, nulls };
         } else {
@@ -428,7 +429,8 @@ export class SoftDeleteQueryBuilder<Entity extends ObjectLiteral> extends QueryB
      */
     protected createOrderByExpression() {
         const orderBys = this.expressionMap.orderBys;
-        if (Object.keys(orderBys).length > 0)
+        if (Object.keys(orderBys).length > 0) {
+            this.validateOrderByCondition(orderBys);
             return " ORDER BY " + Object.keys(orderBys)
                     .map(columnName => {
                         if (typeof orderBys[columnName] === "string") {
@@ -438,6 +440,7 @@ export class SoftDeleteQueryBuilder<Entity extends ObjectLiteral> extends QueryB
                         }
                     })
                     .join(", ");
+        }
 
         return "";
     }

@@ -751,6 +751,29 @@ class QueryBuilder {
     obtainQueryRunner() {
         return this.queryRunner || this.connection.createQueryRunner();
     }
+    /**
+     * Allowlists ORDER BY directions: they are concatenated into SQL (GHSA-9ggv-8w38-r7pm).
+     */
+    validateOrderByCondition(sort) {
+        const validOrders = ["ASC", "DESC"];
+        const validNulls = ["NULLS FIRST", "NULLS LAST"];
+        for (const key of Object.keys(sort)) {
+            const value = sort[key];
+            if (typeof value === "string") {
+                if (validOrders.indexOf(value) === -1)
+                    throw new Error(`Invalid order direction "${value}" for "${key}". Allowed values: ${validOrders.join(", ")}.`);
+            }
+            else if (typeof value === "object" && value !== null) {
+                if (validOrders.indexOf(value.order) === -1)
+                    throw new Error(`Invalid order direction "${value.order}" for "${key}". Allowed values: ${validOrders.join(", ")}.`);
+                if (value.nulls !== undefined && validNulls.indexOf(value.nulls) === -1)
+                    throw new Error(`Invalid nulls option "${value.nulls}" for "${key}". Allowed values: ${validNulls.join(", ")}.`);
+            }
+            else {
+                throw new Error(`Invalid order-by value for "${key}". Expected "ASC", "DESC", or { order, nulls } object.`);
+            }
+        }
+    }
 }
 exports.QueryBuilder = QueryBuilder;
 //# sourceMappingURL=QueryBuilder.js.map

@@ -37,6 +37,15 @@ export declare class MigrationGenerateCommand implements yargs.CommandModule {
      */
     protected static getJavascriptTemplate(name: string, timestamp: number, upSqls: string[], downSqls: string[]): string;
     /**
+     * Escapes introspected SQL for embedding in a template literal: backslashes, backticks
+     * and `${` would otherwise run as code in the generated migration (GHSA-2rp8-mm9q-fp49).
+     */
+    protected static escapeTemplateLiteral(query: string): string;
+    /**
+     * Same for the double-quoted strings used with MySQL: an unescaped backslash lets `\"` close the string.
+     */
+    protected static escapeDoubleQuotedString(query: string): string;
+    /**
      *
      */
     protected static prettifyQuery(query: string): string;

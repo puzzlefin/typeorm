@@ -226,15 +226,13 @@ class UpdateQueryBuilder extends QueryBuilder_1.QueryBuilder {
     orderBy(sort, order = "ASC", nulls) {
         if (sort) {
             if (sort instanceof Object) {
+                this.validateOrderByCondition(sort);
                 this.expressionMap.orderBys = sort;
             }
             else {
-                if (nulls) {
-                    this.expressionMap.orderBys = { [sort]: { order, nulls } };
-                }
-                else {
-                    this.expressionMap.orderBys = { [sort]: order };
-                }
+                const condition = nulls ? { [sort]: { order, nulls } } : { [sort]: order };
+                this.validateOrderByCondition(condition);
+                this.expressionMap.orderBys = condition;
             }
         }
         else {
@@ -246,6 +244,7 @@ class UpdateQueryBuilder extends QueryBuilder_1.QueryBuilder {
      * Adds ORDER BY condition in the query builder.
      */
     addOrderBy(sort, order = "ASC", nulls) {
+        this.validateOrderByCondition(nulls ? { [sort]: { order, nulls } } : { [sort]: order });
         if (nulls) {
             this.expressionMap.orderBys[sort] = { order, nulls };
         }
@@ -455,7 +454,8 @@ class UpdateQueryBuilder extends QueryBuilder_1.QueryBuilder {
      */
     createOrderByExpression() {
         const orderBys = this.expressionMap.orderBys;
-        if (Object.keys(orderBys).length > 0)
+        if (Object.keys(orderBys).length > 0) {
+            this.validateOrderByCondition(orderBys);
             return " ORDER BY " + Object.keys(orderBys)
                 .map(columnName => {
                 if (typeof orderBys[columnName] === "string") {
@@ -466,6 +466,7 @@ class UpdateQueryBuilder extends QueryBuilder_1.QueryBuilder {
                 }
             })
                 .join(", ");
+        }
         return "";
     }
     /**

@@ -114,18 +114,18 @@ class MigrationGenerateCommand {
                 // we are using simple quoted string instead of template string syntax
                 if (connection.driver instanceof MysqlDriver_1.MysqlDriver || connection.driver instanceof AuroraDataApiDriver_1.AuroraDataApiDriver) {
                     sqlInMemory.upQueries.forEach(upQuery => {
-                        upSqls.push("        await queryRunner.query(\"" + upQuery.query.replace(new RegExp(`"`, "g"), `\\"`) + "\"" + MigrationGenerateCommand.queryParams(upQuery.parameters) + ");");
+                        upSqls.push("        await queryRunner.query(\"" + MigrationGenerateCommand.escapeDoubleQuotedString(upQuery.query) + "\"" + MigrationGenerateCommand.queryParams(upQuery.parameters) + ");");
                     });
                     sqlInMemory.downQueries.forEach(downQuery => {
-                        downSqls.push("        await queryRunner.query(\"" + downQuery.query.replace(new RegExp(`"`, "g"), `\\"`) + "\"" + MigrationGenerateCommand.queryParams(downQuery.parameters) + ");");
+                        downSqls.push("        await queryRunner.query(\"" + MigrationGenerateCommand.escapeDoubleQuotedString(downQuery.query) + "\"" + MigrationGenerateCommand.queryParams(downQuery.parameters) + ");");
                     });
                 }
                 else {
                     sqlInMemory.upQueries.forEach(upQuery => {
-                        upSqls.push("        await queryRunner.query(`" + upQuery.query.replace(new RegExp("`", "g"), "\\`") + "`" + MigrationGenerateCommand.queryParams(upQuery.parameters) + ");");
+                        upSqls.push("        await queryRunner.query(`" + MigrationGenerateCommand.escapeTemplateLiteral(upQuery.query) + "`" + MigrationGenerateCommand.queryParams(upQuery.parameters) + ");");
                     });
                     sqlInMemory.downQueries.forEach(downQuery => {
-                        downSqls.push("        await queryRunner.query(`" + downQuery.query.replace(new RegExp("`", "g"), "\\`") + "`" + MigrationGenerateCommand.queryParams(downQuery.parameters) + ");");
+                        downSqls.push("        await queryRunner.query(`" + MigrationGenerateCommand.escapeTemplateLiteral(downQuery.query) + "`" + MigrationGenerateCommand.queryParams(downQuery.parameters) + ");");
                     });
                 }
             }
@@ -224,6 +224,24 @@ ${downSqls.join(`
     }
 }
 `;
+    }
+    /**
+     * Escapes introspected SQL for embedding in a template literal: backslashes, backticks
+     * and `${` would otherwise run as code in the generated migration (GHSA-2rp8-mm9q-fp49).
+     */
+    static escapeTemplateLiteral(query) {
+        return query
+            .replace(/\\/g, "\\\\")
+            .replace(/`/g, "\\`")
+            .replace(/\$\{/g, "\\${");
+    }
+    /**
+     * Same for the double-quoted strings used with MySQL: an unescaped backslash lets `\"` close the string.
+     */
+    static escapeDoubleQuotedString(query) {
+        return query
+            .replace(/\\/g, "\\\\")
+            .replace(/"/g, "\\\"");
     }
     /**
      *
