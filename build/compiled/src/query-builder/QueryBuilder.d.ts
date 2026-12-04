@@ -14,6 +14,7 @@ import { Brackets } from "./Brackets";
 import { QueryDeepPartialEntity } from "./QueryPartialEntity";
 import { ColumnMetadata } from "../metadata/ColumnMetadata";
 import { FindOperator } from "../find-options/FindOperator";
+import { OrderByCondition } from "../find-options/OrderByCondition";
 /**
  * Allows to build complex sql queries in a fashion way and execute those queries.
  */
@@ -233,4 +234,8 @@ export declare abstract class QueryBuilder<Entity extends ObjectLiteral> {
      * Creates a query builder used to execute sql queries inside this query builder.
      */
     protected obtainQueryRunner(): QueryRunner;
+    /**
+     * Allowlists ORDER BY directions: they are concatenated into SQL (GHSA-9ggv-8w38-r7pm).
+     */
+    protected validateOrderByCondition(sort: OrderByCondition): void;
 }

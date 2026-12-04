@@ -416,6 +416,7 @@ class SelectQueryBuilder extends QueryBuilder_1.QueryBuilder {
             throw new Error(`SelectQueryBuilder.addOrderBy "nulls" can accept only "NULLS FIRST" and "NULLS LAST" values.`);
         if (sort) {
             if (sort instanceof Object) {
+                this.validateOrderByCondition(sort);
                 this.expressionMap.orderBys = sort;
             }
             else {

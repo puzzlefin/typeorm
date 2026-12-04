@@ -876,6 +876,7 @@ export class SelectQueryBuilder<Entity extends ObjectLiteral> extends QueryBuild
 
         if (sort) {
             if (sort instanceof Object) {
+                this.validateOrderByCondition(sort as OrderByCondition);
                 this.expressionMap.orderBys = sort as OrderByCondition;
             } else {
                 if (nulls) {

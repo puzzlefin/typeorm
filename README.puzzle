@@ -113,3 +113,13 @@ Cleaned up packaging for git-based installs (see BUILD.md for full details):
 - Aligned tsconfig target with gateway: ES6 -> ES2020, added resolveJsonModule.
 - Aligned dependency versions with gateway (pg, typescript, dotenv, etc.).
 
+
+Dec 1, 2026
+
+Backported two upstream security fixes (0.2.61):
+
+- GHSA-9ggv-8w38-r7pm: ORDER BY direction/nulls are now allowlisted in
+  UpdateQueryBuilder and SoftDeleteQueryBuilder (orderBy, addOrderBy and when
+  building the query) and in the object form of SelectQueryBuilder.orderBy.
+- GHSA-2rp8-mm9q-fp49: migration:generate escapes backslashes, backticks and
+  `${` before embedding introspected SQL in the generated migration.
